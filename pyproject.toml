@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "raised-panes"
+version = "0.1.0"
+description = "Rounded, raised panes for iTerm2, in light, dark and mixed skins."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = ["iterm2>=2.7", "pillow>=10"]
+keywords = ["iterm2", "terminal", "theme", "macos"]
+classifiers = ["Operating System :: MacOS", "Programming Language :: Python :: 3", "Topic :: Terminals"]
+
+[project.urls]
+Source = "https://github.com/jacob-adm/raised-panes"
+
+[project.scripts]
+panes = "raised_panes.cli:run"
+
+[tool.setuptools]
+packages = ["raised_panes"]
