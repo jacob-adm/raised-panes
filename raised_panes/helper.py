@@ -154,7 +154,7 @@ def run():
         sys.exit(1)  # one is running, or the one of the last iTerm2 is just ending: start.sh tries again
     if state.LEAVING.exists():
         sys.exit(0)
-    if state.write_commands(state.SETTINGS, state.read_settings()):
+    if not state.SETTLED.exists():
         cli.settle("install")  # the Mac restarted before iTerm2 had quit
     state.CACHE.mkdir(parents=True, exist_ok=True)
     for old in state.CACHE.glob("*.png"):

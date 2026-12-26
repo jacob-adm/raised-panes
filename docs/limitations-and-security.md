@@ -22,7 +22,8 @@ values first, and `panes uninstall` puts them back. With `--default` it also cha
 profile. If your old default profile was deleted in the meantime, `panes uninstall` makes another of
 your profiles the default.
 
-These settings are written only while iTerm2 is closed. iTerm2 3.7.10 crashed when they changed
+After that they are yours to change: the helper does not set them again, but another `panes install`
+does. These settings are written only while iTerm2 is closed. iTerm2 3.7.10 crashed when they changed
 with about 30 panes open, and that ended the programs running in them.
 
 It writes to these places and no others:

@@ -19,6 +19,7 @@ PREVIOUS = HOME / "previous.json"
 START = HOME / "start.sh"
 LOG = HOME / "helper.log"
 LOCK = HOME / "helper.lock"
+SETTLED = HOME / "settled"  # there once the settings were changed; after that they are the user's to change
 LEAVING = HOME / "uninstalling"  # there from `panes uninstall` until iTerm2 quits
 DOMAIN = "com.googlecode.iterm2"
 SETTINGS = {"TerminalMargin": 22, "TerminalVMargin": 20, "PerPaneBackgroundImage": True,
@@ -61,7 +62,7 @@ def previous():
 def guids():
     """Profiles whose panes get cards. With `install --default`, panes of the old default too."""
     old = previous() or {}
-    return {GUID, old["default"]} if old.get("everywhere") else {GUID}
+    return {GUID, old["default"], *old.get("earlier", [])} if old.get("everywhere") else {GUID}
 
 
 def is_ours(profile):

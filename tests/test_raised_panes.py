@@ -12,7 +12,7 @@ from unittest import mock
 
 from PIL import Image, ImageChops
 
-from raised_panes import cards, cli, settle, skins, state
+from raised_panes import cards, cli, helper, settle, skins, state
 
 
 def contrast(a, b):
@@ -120,12 +120,13 @@ class Choice(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        for name in ("HOME", "PREVIOUS", "LOCK", "LEAVING"):
+        for name in ("HOME", "PREVIOUS", "LOCK", "LEAVING", "SETTLED"):
             self.addCleanup(setattr, state, name, getattr(state, name))
         state.HOME = Path(folder.name)
         state.PREVIOUS = state.HOME / "previous.json"
         state.LOCK = state.HOME / "helper.lock"
         state.LEAVING = state.HOME / "uninstalling"
+        state.SETTLED = state.HOME / "settled"
 
     def test_defaults_to_system_also_when_the_file_is_damaged(self):
         self.assertEqual(state.skin(), "system")
@@ -190,7 +191,7 @@ class Installer(unittest.TestCase):
         home = root / "raised panes"
         places = {"HOME": home, "CACHE": root / "cache", "DYNAMIC": root / "dynamic/raised-panes.json",
                   "AUTOLAUNCH": root / "AutoLaunch.scpt", "PREVIOUS": home / "previous.json", "START": home / "start.sh",
-                  "LOG": home / "helper.log", "LOCK": home / "helper.lock", "LEAVING": home / "uninstalling",
+                  "LOG": home / "helper.log", "LOCK": home / "helper.lock", "LEAVING": home / "uninstalling", "SETTLED": home / "settled",
                   "read_settings": lambda: dict(self.settings)}
         self.settings = dict.fromkeys(state.SETTINGS)
         self.profiles, self.calls, self.custom = ["a", "b"], [], ""
@@ -278,6 +279,41 @@ class Installer(unittest.TestCase):
         self.assertIn('"Dynamic Profile Parent GUID": "b"', state.DYNAMIC.read_text())
         self.panes("uninstall")
         self.assertEqual(FakeProfile.default, "b")
+
+    def test_settings_the_user_changes_later_are_left_alone(self):
+        with mock.patch.object(helper.iterm2, "run_until_complete", lambda main: None):
+            self.panes("install")
+            helper.run()
+            self.assertEqual(self.calls[-1], "install")  # not settled yet, so it waits for iTerm2 to quit
+            with mock.patch.object(state, "iterm_pid", lambda: None):
+                settle.main("install")
+            self.settings = {**state.SETTINGS, "TabStyleWithAutomaticOption": 1}
+            self.calls.clear()
+            helper.run()
+            self.assertEqual(self.calls, [])
+            self.panes("start")
+            self.assertEqual(self.calls, ["start"])
+
+    def test_an_install_that_fails_leaves_the_uninstall_waiting(self):
+        self.panes("install")
+        self.panes("uninstall")
+        with mock.patch.object(cli, "in_iterm", mock.Mock(side_effect=SystemExit("API off"))), \
+                self.assertRaises(SystemExit):
+            self.panes("install")
+        self.assertEqual(self.calls, [])
+        self.assertTrue(state.LEAVING.exists())
+
+    def test_a_plain_install_after_an_uninstall_leaves_the_old_default_alone(self):
+        self.panes("install", "--default")
+        self.panes("uninstall")
+        self.panes("install")
+        self.assertEqual(state.guids(), {state.GUID})
+
+    def test_panes_of_an_earlier_default_keep_their_cards(self):
+        self.panes("install", "--default")
+        FakeProfile.default = "b"
+        self.panes("install", "--default")
+        self.assertEqual(state.guids(), {state.GUID, "a", "b"})
 
     def test_install_refuses_when_iterm2_loads_settings_from_elsewhere(self):
         self.custom = "1\n"

@@ -19,6 +19,8 @@ def main(action):
     values = state.SETTINGS if action == "install" else old["settings"]
     for command in state.write_commands(values, state.read_settings()):
         subprocess.run(command, check=True)
+    if action == "install":
+        state.write(state.SETTLED, "")
     if action == "uninstall":
         state.DYNAMIC.unlink(missing_ok=True)
         for folder in (state.CACHE, state.HOME):

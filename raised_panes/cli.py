@@ -108,8 +108,11 @@ def install(default):
         now = await iterm2.Profile.async_get_default(connection)
         if old is None:
             old = {"default": now.guid, "everywhere": False, "settings": state.read_settings()}
-        elif now.guid != state.GUID:
-            old["default"] = now.guid  # another default was chosen since the last install
+        if state.LEAVING.exists():
+            old["everywhere"] = False  # a fresh start after an uninstall
+        if now.guid not in (state.GUID, old["default"]):  # another default was chosen since the last install
+            old["earlier"] = sorted({*old.get("earlier", []), old["default"]} - {now.guid})
+            old["default"] = now.guid
         old["everywhere"] = old["everywhere"] or default
         state.write(state.PREVIOUS, json.dumps(old, indent=1))
         profile = {"Name": state.PROFILE, "Guid": state.GUID, "Dynamic Profile Parent GUID": old["default"],
@@ -121,8 +124,8 @@ def install(default):
         if default:
             await ours.async_make_default()
     stop()
-    cancel_settle()  # an uninstall may be waiting for iTerm2 to quit
     in_iterm(work)
+    cancel_settle()  # an uninstall may be waiting for iTerm2 to quit; if the lines above failed, it still is
     state.LEAVING.unlink(missing_ok=True)
     state.write(state.START, start_script())
     if state.AUTOLAUNCH.exists() and not autolaunch_is_ours():
@@ -131,9 +134,11 @@ def install(default):
         state.AUTOLAUNCH.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["osacompile", "-o", str(state.AUTOLAUNCH), "-e", autolaunch_text()], check=True)
     if state.write_commands(state.SETTINGS, state.read_settings()):
+        state.SETTLED.unlink(missing_ok=True)
         settle("install")
         print("Installed. Quit iTerm2 and open it again to finish: the margins change while it is closed.")
     else:
+        state.write(state.SETTLED, "")
         start()
         print(f"Installed. Pick a skin: panes {'|'.join(skins.SKINS)}")
 
@@ -194,7 +199,7 @@ def run(argv=None):
     if state.LEAVING.exists():
         sys.exit("raised-panes is being uninstalled. Quit iTerm2 to finish, or run: panes install")
     if args.command == "start" and not state.helper_pid():
-        if state.write_commands(state.SETTINGS, state.read_settings()):
+        if not state.SETTLED.exists():
             settle("install")
             sys.exit("Quit iTerm2 and open it again first: the margins change while it is closed.")
         start()
