@@ -24,6 +24,7 @@ SETTLED = HOME / "settled"  # there once the settings were changed; after that t
 LEAVING = HOME / "uninstalling"  # there from `panes uninstall` until iTerm2 quits
 DOMAIN = "com.googlecode.iterm2"
 SETTINGS = {"TerminalMargin": 22, "TerminalVMargin": 20, "PerPaneBackgroundImage": True,
+            "ExtendBackgroundColorIntoMargins": False,  # full-screen programs would paint over the card's edge
             "TabStyleWithAutomaticOption": 4,  # Automatic: a title bar to drag and double-click
             "SplitPaneDividerWidth": 5}  # points, the most iTerm2 allows; its own line is too thin to grab
 

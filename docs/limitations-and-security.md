@@ -18,9 +18,9 @@
 
 ## What it changes
 
-`panes install` changes five iTerm2 settings, which apply to every profile: the side margins, the
-top and bottom margins, one background image per pane, the width of the dividers (5 points) and the
-theme (Automatic). It saves the old
+`panes install` changes six iTerm2 settings, which apply to every profile: the side margins, the
+top and bottom margins, one background image per pane, whether full-screen programs colour the
+margins (off), the width of the dividers (5 points) and the theme (Automatic). It saves the old
 values first, and `panes uninstall` puts them back. With `--default` it also changes the default
 profile. If your old default profile was deleted in the meantime, `panes uninstall` makes another of
 your profiles the default.
@@ -38,7 +38,7 @@ It writes to these places and no others:
 | `~/Library/Application Support/iTerm2/Scripts/Raised Panes/` | The entries in the Scripts menu |
 | `~/Library/Application Support/raised-panes/` | Your old settings, the chosen skin and the helper's log |
 | `~/Library/Caches/raised-panes/` | The card images |
-| iTerm2's own preferences | The five settings and the default profile |
+| iTerm2's own preferences | The six settings and the default profile |
 
 `panes uninstall` removes the start script and the menu entries at once and the other files when iTerm2 quits.
 

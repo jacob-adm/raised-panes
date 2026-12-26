@@ -363,12 +363,13 @@ class StartScript(unittest.TestCase):
 
 
 class Settings(unittest.TestCase):
-    now = {"TerminalMargin": None, "TerminalVMargin": 2, "PerPaneBackgroundImage": True, "TabStyleWithAutomaticOption": 5,
-           "SplitPaneDividerWidth": None}
+    now = {"TerminalMargin": None, "TerminalVMargin": 2, "PerPaneBackgroundImage": True,
+           "ExtendBackgroundColorIntoMargins": None, "TabStyleWithAutomaticOption": 5, "SplitPaneDividerWidth": None}
 
     def test_only_what_differs_is_written_and_it_can_be_put_back(self):
         there = [c[3:] for c in state.write_commands(state.SETTINGS, self.now)]
         self.assertEqual(there, [["TerminalMargin", "-int", "22"], ["TerminalVMargin", "-int", "20"],
+                                 ["ExtendBackgroundColorIntoMargins", "-bool", "false"],
                                  ["TabStyleWithAutomaticOption", "-int", "4"],
                                  ["SplitPaneDividerWidth", "-int", "5"]])
         back = [c[1:] for c in state.write_commands(self.now, state.SETTINGS)]

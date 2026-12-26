@@ -44,7 +44,7 @@ async def main(connection):
     applied, wake, iterm = {}, asyncio.Event(), state.iterm_pid()
     wake.set()
 
-    async def dress(session, frame, card, fixed, titled, margin):
+    async def dress(session, frame, card, titled, margin):
         profile = await session.async_get_profile()
         if not state.is_ours(profile):
             applied.pop(session.session_id, None)
@@ -56,17 +56,18 @@ async def main(connection):
         size = session.frame.size
         top = skins.bars(size.height, *text_size(await session.async_get_variable("tty")), margin, titled)
         file = f"{int(size.width)}x{int(size.height)}-{frame}-{card}-{top}.png"
-        if applied.get(session.session_id) == (file, fixed):
+        if applied.get(session.session_id) == file:
             return
         path = state.CACHE / file
         if not path.exists():
             cards.draw(size.width, size.height, frame, card, path, top)
-        change = iterm2.LocalWriteOnlyProfile(skins.colours(*((card, frame) if fixed else ())))
+        # Fixed colours in the system skin too: iTerm2 would change the text before the card is there.
+        change = iterm2.LocalWriteOnlyProfile(skins.colours(card, frame))
         change.set_background_image_location(str(path))
         change.set_background_image_mode(iterm2.BackgroundImageMode.STRETCH)
         change.set_blend(1.0)
         await session.async_set_profile_properties(change)
-        applied[session.session_id] = file, fixed
+        applied[session.session_id] = file
 
     async def paint():
         await app.async_refresh()
@@ -85,7 +86,7 @@ async def main(connection):
             for session, position in skins.positions(tab.root):
                 open_now.add(session.session_id)
                 frame, card = skins.look(skin, system, position)
-                work[turn].append((session, frame, card, skin != "system", titled, margin))
+                work[turn].append((session, frame, card, titled, margin))
         for job in itertools.chain(*work):  # one at a time: iTerm2's library stalls on requests sent together
             try:
                 await dress(*job)

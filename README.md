@@ -5,6 +5,11 @@
 raised-panes gives every iTerm2 pane a rounded, raised card, in light, dark and mixed skins. One
 command or shortcut changes the skin of all open panes, without changing macOS.
 
+<p align="center"><a href="https://github.com/jacob-adm/raised-panes/releases/latest/download/raised-panes-demo.mp4"><img src="https://raw.githubusercontent.com/jacob-adm/raised-panes/main/docs/demo.webp" width="820" alt="A terminal tab is split into four raised cards, which then change between the light, dark, othello and inverse skins"></a></p>
+
+[Watch the full demo](https://github.com/jacob-adm/raised-panes/releases/latest/download/raised-panes-demo.mp4) (85 seconds): every skin, the menu, resizing, and two coding agents
+working side by side.
+
 iTerm2 separates split panes with a thin line and has no setting for rounded panes. raised-panes
 draws a card at the exact size of each pane and sets it as that pane's background image. A small
 helper draws it again when you split, resize or change the skin.
@@ -66,9 +71,10 @@ Quit iTerm2, wait a second, then run `pipx uninstall raised-panes` from another 
 iTerm2 has no setting for rounded panes, but it can show a background image in each pane.
 
 1. `panes install` adds a profile based on your current default, so your font and keys stay. It
-   changes five iTerm2 settings and saves the old values first: wider side margins, wider top and
-   bottom margins, one background image per pane, 5-point dividers that are easy to grab, and the
-   Automatic theme, whose title bar you can drag and double-click. These five apply to every profile.
+   changes six iTerm2 settings and saves the old values first: wider side margins, wider top and
+   bottom margins, one background image per pane, no program colours in the margins, 5-point dividers
+   that are easy to grab, and the Automatic theme, whose title bar you can drag and double-click.
+   These six apply to every profile.
 2. A helper draws a card at the exact size of each pane and sets it as that pane's background. It
    draws again when you split, resize, change the skin or switch macOS between light and dark.
 3. The helper starts with iTerm2 through `Scripts/AutoLaunch.scpt` and ends when iTerm2 quits. If
