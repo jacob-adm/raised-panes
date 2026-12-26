@@ -15,6 +15,7 @@ CACHE = Path.home() / "Library/Caches/raised-panes"
 ITERM = Path.home() / "Library/Application Support/iTerm2"
 DYNAMIC = ITERM / "DynamicProfiles/raised-panes.json"
 AUTOLAUNCH = ITERM / "Scripts/AutoLaunch.scpt"
+MENU = ITERM / "Scripts/Raised Panes"  # iTerm2 shows this folder in its Scripts menu
 PREVIOUS = HOME / "previous.json"
 START = HOME / "start.sh"
 LOG = HOME / "helper.log"
@@ -23,7 +24,8 @@ SETTLED = HOME / "settled"  # there once the settings were changed; after that t
 LEAVING = HOME / "uninstalling"  # there from `panes uninstall` until iTerm2 quits
 DOMAIN = "com.googlecode.iterm2"
 SETTINGS = {"TerminalMargin": 22, "TerminalVMargin": 20, "PerPaneBackgroundImage": True,
-            "TabStyleWithAutomaticOption": 5}  # 5 is the Minimal theme
+            "TabStyleWithAutomaticOption": 4,  # Automatic: a title bar to drag and double-click
+            "SplitPaneDividerWidth": 5}  # points, the most iTerm2 allows; its own line is too thin to grab
 
 
 def write(path, text):

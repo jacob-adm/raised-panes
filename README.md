@@ -46,8 +46,8 @@ pipx install ./raised-panes
 panes install --default
 ```
 
-Then quit iTerm2 and open it again. Quitting ends whatever is running in it. The margins and the theme change while it is closed, because
-iTerm2 3.7.10 crashed when they changed with about 30 panes open.
+Then quit iTerm2 and open it again. Quitting ends whatever is running in it. The margins, the dividers and the theme change while it is
+closed, because iTerm2 3.7.10 crashed when the margins and the theme changed with about 30 panes open.
 
 `panes install` without `--default` adds a **Raised Panes** profile and leaves your default
 profile as it is. With `--default`, new tabs use it, and open panes that came from your old
@@ -66,9 +66,9 @@ Quit iTerm2, wait a second, then run `pipx uninstall raised-panes` from another 
 iTerm2 has no setting for rounded panes, but it can show a background image in each pane.
 
 1. `panes install` adds a profile based on your current default, so your font and keys stay. It
-   changes four iTerm2 settings and saves the old values first: wider side margins, wider top and
-   bottom margins, one background image per pane, and the Minimal theme. These four apply to
-   every profile.
+   changes five iTerm2 settings and saves the old values first: wider side margins, wider top and
+   bottom margins, one background image per pane, 5-point dividers that are easy to grab, and the
+   Automatic theme, whose title bar you can drag and double-click. These five apply to every profile.
 2. A helper draws a card at the exact size of each pane and sets it as that pane's background. It
    draws again when you split, resize, change the skin or switch macOS between light and dark.
 3. The helper starts with iTerm2 through `Scripts/AutoLaunch.scpt` and ends when iTerm2 quits. If
@@ -89,6 +89,8 @@ shortcuts below, and stores and sends nothing. See
 | `panes othello`, `panes inverse` | Control-Option-Z switches between them | Neighbouring panes alternate. Othello starts with a dark card on a light frame, inverse with a light card on a dark frame. |
 | `panes`, `panes status` | | Shows the skin and whether the helper runs. |
 | `panes start`, `panes stop` | | Starts or stops the helper. |
+
+The five skins are also in iTerm2's menu bar, under **Scripts > Raised Panes**.
 
 The chosen skin is kept when iTerm2 restarts.
 

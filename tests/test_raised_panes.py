@@ -190,7 +190,7 @@ class Installer(unittest.TestCase):
         root = Path(folder.name)
         home = root / "raised panes"
         places = {"HOME": home, "CACHE": root / "cache", "DYNAMIC": root / "dynamic/raised-panes.json",
-                  "AUTOLAUNCH": root / "AutoLaunch.scpt", "PREVIOUS": home / "previous.json", "START": home / "start.sh",
+                  "AUTOLAUNCH": root / "AutoLaunch.scpt", "MENU": root / "Scripts/Raised Panes", "PREVIOUS": home / "previous.json", "START": home / "start.sh",
                   "LOG": home / "helper.log", "LOCK": home / "helper.lock", "LEAVING": home / "uninstalling", "SETTLED": home / "settled",
                   "read_settings": lambda: dict(self.settings)}
         self.settings = dict.fromkeys(state.SETTINGS)
@@ -263,6 +263,31 @@ class Installer(unittest.TestCase):
         self.panes("install")
         self.panes("uninstall")
         self.assertFalse(state.AUTOLAUNCH.exists())
+
+    def test_the_menu_has_every_skin_and_uninstall_leaves_other_scripts(self):
+        self.panes("install")
+        self.assertEqual({p.stem.lower() for p in state.MENU.iterdir()}, set(skins.SKINS))
+        self.assertIn("raised_panes.cli othello", (state.MENU / "Othello.scpt").read_text())
+        mine = state.MENU / "Mine.scpt"
+        mine.write_text("")
+        self.panes("uninstall")
+        self.assertEqual(list(state.MENU.iterdir()), [mine])
+        mine.unlink()
+        self.panes("install")
+        self.panes("uninstall")
+        self.assertFalse(state.MENU.exists())
+
+    def test_a_newer_version_saves_the_old_value_of_a_setting_it_adds(self):
+        self.settings["TerminalMargin"] = 7
+        self.panes("install")
+        old = json.loads(state.PREVIOUS.read_text())
+        del old["settings"]["SplitPaneDividerWidth"]
+        state.PREVIOUS.write_text(json.dumps(old))
+        self.settings = {**state.SETTINGS, "SplitPaneDividerWidth": 2}
+        self.panes("install")
+        self.assertEqual(self.calls[-1], "install")  # waits for iTerm2 to quit
+        saved = json.loads(state.PREVIOUS.read_text())["settings"]
+        self.assertEqual((saved["TerminalMargin"], saved["SplitPaneDividerWidth"]), (7, 2))
 
     def test_uninstall_finishes_when_the_old_default_was_deleted(self):
         self.panes("install", "--default")
@@ -338,12 +363,14 @@ class StartScript(unittest.TestCase):
 
 
 class Settings(unittest.TestCase):
-    now = {"TerminalMargin": None, "TerminalVMargin": 2, "PerPaneBackgroundImage": True, "TabStyleWithAutomaticOption": 4}
+    now = {"TerminalMargin": None, "TerminalVMargin": 2, "PerPaneBackgroundImage": True, "TabStyleWithAutomaticOption": 5,
+           "SplitPaneDividerWidth": None}
 
     def test_only_what_differs_is_written_and_it_can_be_put_back(self):
         there = [c[3:] for c in state.write_commands(state.SETTINGS, self.now)]
         self.assertEqual(there, [["TerminalMargin", "-int", "22"], ["TerminalVMargin", "-int", "20"],
-                                 ["TabStyleWithAutomaticOption", "-int", "5"]])
+                                 ["TabStyleWithAutomaticOption", "-int", "4"],
+                                 ["SplitPaneDividerWidth", "-int", "5"]])
         back = [c[1:] for c in state.write_commands(self.now, state.SETTINGS)]
         self.assertIn(["delete", state.DOMAIN, "TerminalMargin"], back)
         self.assertEqual(state.write_commands(self.now, self.now), [])

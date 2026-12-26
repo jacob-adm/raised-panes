@@ -77,6 +77,28 @@ def autolaunch_text():
     return "do shell script " + json.dumps(line, ensure_ascii=False)
 
 
+def menu_scripts():
+    """The entries of the Scripts menu and what each one runs."""
+    return {state.MENU / f"{name.capitalize()}.scpt":
+            "do shell script " + json.dumps(f"cd / && {shlex.quote(sys.executable)} -m raised_panes.cli {name}"
+                                            " > /dev/null 2>&1 &", ensure_ascii=False)
+            for name in skins.SKINS}
+
+
+def add_menu():
+    state.MENU.mkdir(parents=True, exist_ok=True)
+    for path, text in menu_scripts().items():
+        subprocess.run(["osacompile", "-o", str(path), "-e", text], check=True)
+
+
+def remove_menu():
+    for path in menu_scripts():
+        path.unlink(missing_ok=True)
+    if state.MENU.exists() and not any(p.name != ".DS_Store" for p in state.MENU.iterdir()):
+        (state.MENU / ".DS_Store").unlink(missing_ok=True)
+        state.MENU.rmdir()
+
+
 def autolaunch_is_ours():
     """True only for exactly the script `install` writes; one with anything else in it is the user's."""
     r = subprocess.run(["osadecompile", str(state.AUTOLAUNCH)], capture_output=True, text=True)
@@ -108,6 +130,7 @@ def install(default):
         now = await iterm2.Profile.async_get_default(connection)
         if old is None:
             old = {"default": now.guid, "everywhere": False, "settings": state.read_settings()}
+        old["settings"] = {**state.read_settings(), **old["settings"]}  # a newer version may change more of them
         if state.LEAVING.exists():
             old["everywhere"] = False  # a fresh start after an uninstall
         if now.guid not in (state.GUID, old["default"]):  # another default was chosen since the last install
@@ -133,10 +156,11 @@ def install(default):
     else:
         state.AUTOLAUNCH.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["osacompile", "-o", str(state.AUTOLAUNCH), "-e", autolaunch_text()], check=True)
+    add_menu()
     if state.write_commands(state.SETTINGS, state.read_settings()):
         state.SETTLED.unlink(missing_ok=True)
         settle("install")
-        print("Installed. Quit iTerm2 and open it again to finish: the margins change while it is closed.")
+        print("Installed. Quit iTerm2 and open it again to finish: the margins, dividers and theme change while it is closed.")
     else:
         state.write(state.SETTLED, "")
         start()
@@ -166,6 +190,7 @@ def uninstall():
     state.write(state.LEAVING, "")
     if state.AUTOLAUNCH.exists() and autolaunch_is_ours():
         state.AUTOLAUNCH.unlink()
+    remove_menu()
     settle("uninstall")
     print("The cards are gone. Quit iTerm2 to finish: your margins and theme come back while it is closed.\n"
           "If the Mac restarts first, run `panes uninstall` again.")
@@ -209,3 +234,7 @@ def run(argv=None):
         state.choose(args.command)
     running = bool(state.helper_pid())
     print(f"skin: {state.skin()}\nhelper: {'running' if running else 'not running, start it with: panes start'}")
+
+
+if __name__ == "__main__":
+    sys.exit(run())
