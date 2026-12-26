@@ -375,6 +375,19 @@ class Settings(unittest.TestCase):
         self.assertIn(["delete", state.DOMAIN, "TerminalMargin"], back)
         self.assertEqual(state.write_commands(self.now, self.now), [])
 
+    def test_a_fraction_is_put_back_whole(self):
+        old = {"SplitPaneDividerWidth": 1.5}
+        self.assertEqual(state.write_commands(old, state.SETTINGS)[0][-2:], ["-float", "1.5"])
+
+    def test_a_menu_entry_does_not_make_iterm2_wait(self):
+        with tempfile.TemporaryDirectory() as folder:
+            slow = Path(folder) / "python"
+            slow.write_text("#!/bin/sh\nsleep 3\n")
+            slow.chmod(0o755)
+            with mock.patch.object(cli.sys, "executable", str(slow)):
+                text = next(iter(cli.menu_scripts().values()))
+            subprocess.run(["osascript", "-e", text], check=True, timeout=2.5)
+
     def test_nothing_changes_while_iterm2_runs(self):
         events = []
         running = iter([1, 1, None])

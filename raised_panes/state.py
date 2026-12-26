@@ -126,5 +126,6 @@ def write_commands(values, now):
         elif isinstance(value, bool):
             commands.append(["defaults", "write", DOMAIN, key, "-bool", str(value).lower()])
         else:
-            commands.append(["defaults", "write", DOMAIN, key, "-int", str(value)])
+            kind = "-float" if isinstance(value, float) else "-int"
+            commands.append(["defaults", "write", DOMAIN, key, kind, str(value)])
     return commands

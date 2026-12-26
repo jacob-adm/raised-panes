@@ -80,7 +80,7 @@ def autolaunch_text():
 def menu_scripts():
     """The entries of the Scripts menu and what each one runs."""
     return {state.MENU / f"{name.capitalize()}.scpt":
-            "do shell script " + json.dumps(f"cd / && {shlex.quote(sys.executable)} -m raised_panes.cli {name}"
+            "do shell script " + json.dumps(f"cd /; {shlex.quote(sys.executable)} -m raised_panes.cli {name}"
                                             " > /dev/null 2>&1 &", ensure_ascii=False)
             for name in skins.SKINS}
 

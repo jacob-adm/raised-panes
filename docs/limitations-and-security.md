@@ -11,6 +11,8 @@
   helper runs. `panes stop` frees them.
 - It does not work with iTerm2's option to load settings from a custom folder or URL, which would undo
   the margins and the theme. `panes install` stops if that option is on.
+- The menu entries and the start script go to iTerm2's standard scripts folder. With a custom scripts
+  folder they do not appear or run; use the `panes` commands and `panes start`.
 - If the Mac restarts between `panes uninstall` and quitting iTerm2, run `panes uninstall` again.
 - It was tested with iTerm2 3.7.10 only.
 
