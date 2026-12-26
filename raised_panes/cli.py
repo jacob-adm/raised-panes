@@ -13,7 +13,7 @@ from raised_panes import __version__, skins, state
 IMAGE = "Background Image Location", "Background Image Mode", "Blend"
 HELPER = "raised_panes.helper"
 ABOUT = {"system": "follow macOS", "light": "always light", "dark": "always dark",
-         "zebra": "alternate, dark card first, on a light frame",
+         "othello": "alternate, dark card first, on a light frame",
          "inverse": "alternate, light card first, on a dark frame"}
 
 

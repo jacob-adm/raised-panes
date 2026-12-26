@@ -22,9 +22,9 @@ light skin to match macOS.
 
 <p align="center"><img src="https://raw.githubusercontent.com/jacob-adm/raised-panes/main/docs/screenshots/light.png" width="820" alt="Four light panes on a light frame"></p>
 
-`panes zebra`, where neighbouring panes alternate:
+`panes othello`, where neighbouring panes alternate:
 
-<p align="center"><img src="https://raw.githubusercontent.com/jacob-adm/raised-panes/main/docs/screenshots/zebra.png" width="820" alt="Dark and light panes alternating on a light frame"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/jacob-adm/raised-panes/main/docs/screenshots/othello.png" width="820" alt="Dark and light panes alternating on a light frame"></p>
 
 `panes inverse`, with every card swapped:
 
@@ -86,7 +86,7 @@ shortcuts below, and stores and sends nothing. See
 | `panes system` | Control-Option-S | Follows macOS. This is the default. |
 | `panes toggle` | Control-Option-L | Switches between light and dark. |
 | `panes light`, `panes dark` | | Always light, always dark. |
-| `panes zebra`, `panes inverse` | Control-Option-Z switches between them | Neighbouring panes alternate. Zebra starts with a dark card on a light frame, inverse with a light card on a dark frame. |
+| `panes othello`, `panes inverse` | Control-Option-Z switches between them | Neighbouring panes alternate. Othello starts with a dark card on a light frame, inverse with a light card on a dark frame. |
 | `panes`, `panes status` | | Shows the skin and whether the helper runs. |
 | `panes start`, `panes stop` | | Starts or stops the helper. |
 
@@ -98,7 +98,7 @@ The chosen skin is kept when iTerm2 restarts.
 
 ```sh
 panes install --default   # then quit and reopen iTerm2
-panes zebra
+panes othello
 ```
 
 Split the tab with Command-D, then press Control-Option-Z to see the inverse.

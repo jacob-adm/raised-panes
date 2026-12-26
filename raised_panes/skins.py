@@ -1,6 +1,6 @@
 """Colours, skins and the rule for which pane gets which card. No iTerm2 needed here."""
 
-SKINS = ("system", "light", "dark", "zebra", "inverse")
+SKINS = ("system", "light", "dark", "othello", "inverse")
 
 DARK = {
     "frame": "#14171d", "card": "#1a1e26", "low": "#0d0f14", "high": "#252b36", "edge": "#2b303a",
@@ -25,8 +25,8 @@ def look(skin, system, position):
     """(frame, card) theme of the pane at `position` when macOS is in `system`."""
     if skin in ("light", "dark"):
         return skin, skin
-    if skin in ("zebra", "inverse"):
-        first = "dark" if skin == "zebra" else "light"
+    if skin in ("othello", "inverse"):
+        first = "dark" if skin == "othello" else "light"
         return other(first), first if position % 2 == 0 else other(first)
     return system, system
 
@@ -36,8 +36,8 @@ def toggle(skin, system):
     return other(skin if skin in ("light", "dark") else system)
 
 
-def toggle_zebra(skin):
-    return "inverse" if skin == "zebra" else "zebra"
+def toggle_othello(skin):
+    return "inverse" if skin == "othello" else "othello"
 
 
 def positions(node, start=0):

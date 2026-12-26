@@ -33,17 +33,17 @@ class Skins(unittest.TestCase):
         self.assertEqual(skins.look("light", "dark", 0), ("light", "light"))
         self.assertEqual(skins.look("dark", "light", 1), ("dark", "dark"))
 
-    def test_zebra_alternates_and_inverse_swaps_everything(self):
-        self.assertEqual([skins.look("zebra", "dark", i)[1] for i in range(4)], ["dark", "light"] * 2)
+    def test_othello_alternates_and_inverse_swaps_everything(self):
+        self.assertEqual([skins.look("othello", "dark", i)[1] for i in range(4)], ["dark", "light"] * 2)
         for i in range(4):
-            swapped = tuple(skins.other(t) for t in skins.look("zebra", "light", i))
+            swapped = tuple(skins.other(t) for t in skins.look("othello", "light", i))
             self.assertEqual(skins.look("inverse", "light", i), swapped)
 
     def test_toggle_starts_from_what_is_on_screen(self):
         self.assertEqual(skins.toggle("system", "dark"), "light")
         self.assertEqual(skins.toggle("system", "light"), "dark")
         self.assertEqual(skins.toggle("light", "light"), "dark")
-        self.assertEqual([skins.toggle_zebra(s) for s in ("dark", "zebra", "inverse")], ["zebra", "inverse", "zebra"])
+        self.assertEqual([skins.toggle_othello(s) for s in ("dark", "othello", "inverse")], ["othello", "inverse", "othello"])
 
     def test_a_two_by_two_grid_is_a_checkerboard(self):
         grid = Node(children=[Node(children=["a", "b"]), Node(children=["c", "d"])])
@@ -136,9 +136,9 @@ class Choice(unittest.TestCase):
     def test_command_saves_the_skin(self):
         state.PREVIOUS.write_text("{}")
         with contextlib.redirect_stdout(io.StringIO()) as out:
-            cli.run(["zebra"])
-        self.assertEqual(state.skin(), "zebra")
-        self.assertIn("skin: zebra", out.getvalue())
+            cli.run(["othello"])
+        self.assertEqual(state.skin(), "othello")
+        self.assertIn("skin: othello", out.getvalue())
 
     def test_command_refuses_before_install(self):
         with self.assertRaises(SystemExit) as stopped:
@@ -243,13 +243,13 @@ class Installer(unittest.TestCase):
         self.settings = dict(state.SETTINGS)
         self.panes("uninstall")
         self.assertEqual(self.calls[-1], "uninstall")
-        for command in ("start", "zebra"):
+        for command in ("start", "othello"):
             with self.assertRaises(SystemExit) as stopped:
                 self.panes(command)
             self.assertIn("being uninstalled", stopped.exception.code)
         self.panes("install", "--default")
         self.assertEqual(self.calls, ["cancel", "start"])
-        self.panes("zebra")
+        self.panes("othello")
 
     def test_a_start_script_with_anything_else_in_it_is_left_alone(self):
         self.panes("install")

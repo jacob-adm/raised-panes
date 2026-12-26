@@ -13,7 +13,7 @@ import iterm2
 
 from raised_panes import cards, cli, skins, state
 
-KEYS = {iterm2.Keycode.ANSI_L: "light/dark", iterm2.Keycode.ANSI_Z: "zebra", iterm2.Keycode.ANSI_S: "system"}
+KEYS = {iterm2.Keycode.ANSI_L: "light/dark", iterm2.Keycode.ANSI_Z: "othello", iterm2.Keycode.ANSI_S: "system"}
 MODIFIERS = [iterm2.Modifier.CONTROL, iterm2.Modifier.OPTION]
 NOT = [iterm2.Modifier.COMMAND, iterm2.Modifier.SHIFT]
 
@@ -21,7 +21,7 @@ NOT = [iterm2.Modifier.COMMAND, iterm2.Modifier.SHIFT]
 def press(action):
     now = state.skin()
     state.choose({"light/dark": lambda: skins.toggle(now, state.system_theme()),
-                  "zebra": lambda: skins.toggle_zebra(now), "system": lambda: "system"}[action]())
+                  "othello": lambda: skins.toggle_othello(now), "system": lambda: "system"}[action]())
 
 
 def text_size(tty):
