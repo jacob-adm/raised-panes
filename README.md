@@ -34,6 +34,9 @@
 The fifth skin, `panes system`, is the default: light or dark, whichever macOS uses. One command,
 shortcut or menu entry changes every open pane, and macOS stays as it is.
 
+The title bar and the tab list are iTerm2's own and follow macOS. The `panes light` picture was taken
+with macOS in light mode, the other three in dark mode.
+
 ## Install
 
 You need a Mac with iTerm2, Python 3.10 or later and [pipx](https://pipx.pypa.io). Turn on
