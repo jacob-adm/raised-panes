@@ -14,7 +14,9 @@
 - The menu entries and the start script go to iTerm2's standard scripts folder. With a custom scripts
   folder they do not appear or run; use the `panes` commands and `panes start`.
 - If the Mac restarts between `panes uninstall` and quitting iTerm2, run `panes uninstall` again.
-- It was tested with iTerm2 3.7.10 only.
+- iTerm2's Claude toolbar names its panes "Chat", and the helper replaces that name with the title the
+  program sent. A pane that you name "Chat" yourself is renamed too.
+- It was tested on one Mac, with iTerm2 3.7.10 only.
 
 ## What it changes
 

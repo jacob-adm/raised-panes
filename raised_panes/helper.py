@@ -2,7 +2,6 @@
 import asyncio
 import fcntl
 import functools
-import itertools
 import os
 import struct
 import sys
@@ -39,9 +38,21 @@ def text_size(tty):
         os.close(terminal)
 
 
+def in_turn(work, seen):
+    """Yield (job, may_stop): what is on screen, then the tabs behind it, the longest unseen first.
+
+    A new round may start only after a tab behind was done, so that every tab gets its turn while
+    titles or sizes keep changing.
+    """
+    for turn, jobs in enumerate(work):
+        for job in sorted(jobs, key=lambda job: seen.get(job[0].session_id, 0)):
+            seen[job[0].session_id] = max(seen.values(), default=0) + 1
+            yield job, turn == 2
+
+
 async def main(connection):
     app = await iterm2.async_get_app(connection)
-    applied, wake, iterm = {}, asyncio.Event(), state.iterm_pid()
+    applied, seen, wake, iterm = {}, {}, asyncio.Event(), state.iterm_pid()
     wake.set()
 
     async def dress(session, frame, card, titled, margin):
@@ -87,16 +98,17 @@ async def main(connection):
                 open_now.add(session.session_id)
                 frame, card = skins.look(skin, system, position)
                 work[turn].append((session, frame, card, titled, margin))
-        for job in itertools.chain(*work):  # one at a time: iTerm2's library stalls on requests sent together
+        for known in applied, seen:
+            for gone in set(known) - open_now:
+                del known[gone]
+        for job, may_stop in in_turn(work, seen):  # one at a time: iTerm2's library stalls on requests sent together
             try:
                 await dress(*job)
             except iterm2.rpc.RPCException as error:
                 if "SESSION_NOT_FOUND" not in str(error):  # the pane was just closed
                     traceback.print_exc()
-            if wake.is_set():
+            if may_stop and wake.is_set():
                 return  # something changed meanwhile; the next round starts with what is on screen
-        for gone in set(applied) - open_now:
-            del applied[gone]
 
     async def painter():
         while True:

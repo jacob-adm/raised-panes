@@ -172,7 +172,7 @@ class FakeProfile:
 
     def __init__(self, guid):
         self.guid = self.original_guid = guid
-        self.all_properties = {}
+        self.all_properties = {"Blend": guid}
 
     async def async_get_full_profile(self):
         return self
@@ -194,7 +194,7 @@ class Installer(unittest.TestCase):
                   "LOG": home / "helper.log", "LOCK": home / "helper.lock", "LEAVING": home / "uninstalling", "SETTLED": home / "settled",
                   "read_settings": lambda: dict(self.settings)}
         self.settings = dict.fromkeys(state.SETTINGS)
-        self.profiles, self.calls, self.custom = ["a", "b"], [], ""
+        self.profiles, self.sessions, self.calls, self.custom = ["a", "b"], [], [], ""
         FakeProfile.default = "a"
         for owner, values in ((state, places), (cli, {"in_iterm": self.in_iterm, "start": lambda: self.calls.append("start")}),
                               (cli.subprocess, {"run": self.run_program, "Popen": self.popen})):
@@ -212,9 +212,9 @@ class Installer(unittest.TestCase):
             return FakeProfile(FakeProfile.default)
 
         async def app(connection):
-            return Node(windows=[])
+            return Node(windows=[Node(tabs=[Node(sessions=self.sessions)])])
         asyncio.run(work(Node(Profile=Node(async_get_default=default), PartialProfile=Node(async_query=query),
-                              async_get_app=app), None))
+                              async_get_app=app, LocalWriteOnlyProfile=dict), None))
 
     def run_program(self, command, **options):
         out = ""
@@ -340,11 +340,51 @@ class Installer(unittest.TestCase):
         self.panes("install", "--default")
         self.assertEqual(state.guids(), {state.GUID, "a", "b"})
 
+    def test_uninstall_gives_each_pane_the_look_of_its_own_profile(self):
+        self.panes("install", "--default")
+        FakeProfile.default = "b"
+        self.panes("install", "--default")
+        given = {}
+        for guid in ("a", "b", state.GUID):
+            async def profile(guid=guid):
+                return Node(guid="changed", original_guid=guid)
+
+            async def change(values, guid=guid):
+                given[guid] = values["Blend"]
+            self.sessions.append(Node(async_get_profile=profile, async_set_profile_properties=change))
+        self.panes("uninstall")
+        self.assertEqual(given, {"a": "a", "b": "b", state.GUID: "b"})
+
     def test_install_refuses_when_iterm2_loads_settings_from_elsewhere(self):
         self.custom = "1\n"
         with self.assertRaises(SystemExit):
             self.panes("install")
         self.assertFalse(state.HOME.exists())
+
+
+class Helper(unittest.TestCase):
+    def test_every_tab_gets_its_turn_while_titles_keep_changing(self):
+        work = [[(Node(session_id=i),) for i in ids] for ids in (["front"], ["side"], ["x", "y", "z"])]
+        seen, done = {}, []
+        for _ in range(3):  # each round is cut short as early as it may be
+            for (session,), may_stop in helper.in_turn(work, seen):
+                done.append(session.session_id)
+                if may_stop:
+                    break
+        self.assertEqual(done, ["front", "side", "x", "front", "side", "y", "front", "side", "z"])
+
+    def test_only_the_iterm2_of_this_user_counts(self):
+        everyone = subprocess.run(["ps", "-axo", "pid=,uid="], capture_output=True, text=True).stdout.split("\n")
+        other = next(line.split()[0] for line in everyone if line and int(line.split()[1]) != os.getuid())
+        real = subprocess.run
+
+        def run(command, **options):
+            r = real(command, **options)
+            rows = [line.split(None, 1)[0] for line in r.stdout.splitlines()]
+            return Node(stdout="".join(f"{pid} /MacOS/iTerm2\n" for pid in rows if pid == other))
+        with mock.patch.object(state.subprocess, "run", run):
+            self.assertIsNone(state.iterm_pid())
+        self.assertNotIn("ps -a", cli.start_script())
 
 
 class StartScript(unittest.TestCase):

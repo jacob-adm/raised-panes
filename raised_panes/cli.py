@@ -22,7 +22,7 @@ def start_script():
 # Written by `panes install`. Tries again only while iTerm2 is still starting.
 cd /
 while [ $SECONDS -lt 30 ]; do
-  ps -axo comm | grep -q '/MacOS/iTerm2$' || exit 0
+  ps -xo comm | grep -q '/MacOS/iTerm2$' || exit 0
   {shlex.quote(sys.executable)} -m {HELPER} >> {shlex.quote(str(state.LOG))} 2>&1
   case $? in 0|143) exit 0;; esac  # it ended, or `panes stop` ended it
   sleep 2
@@ -181,9 +181,13 @@ def uninstall():
         if (await iterm2.Profile.async_get_default(connection)).guid == state.GUID:
             await back.async_make_default()
         app = await iterm2.async_get_app(connection)
-        before = {k: back.all_properties.get(k) for k in (*skins.colours(), *IMAGE)}
+        own = {p.guid: p for p in others}
         for session in [s for w in app.windows for t in w.tabs for s in t.sessions]:
-            if state.is_ours(await session.async_get_profile()):
+            profile = await session.async_get_profile()
+            if state.is_ours(profile):
+                source = own.get(profile.original_guid or profile.guid)  # none for the Raised Panes profile
+                values = (await source.async_get_full_profile() if source else back).all_properties
+                before = {k: values.get(k) for k in (*skins.colours(), *IMAGE)}
                 await session.async_set_profile_properties(iterm2.LocalWriteOnlyProfile(before))
     stop()
     in_iterm(work)

@@ -101,7 +101,7 @@ def helper_pid():
 
 
 def iterm_pid():
-    r = subprocess.run(["ps", "-axo", "pid=,comm="], capture_output=True, text=True)
+    r = subprocess.run(["ps", "-xo", "pid=,comm="], capture_output=True, text=True)  # this user's only
     for line in r.stdout.splitlines():
         pid, _, command = line.strip().partition(" ")
         if command.endswith("/MacOS/iTerm2"):
