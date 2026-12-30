@@ -16,7 +16,8 @@
 - If the Mac restarts between `panes uninstall` and quitting iTerm2, run `panes uninstall` again.
 - iTerm2's Claude toolbar names its panes "Chat", and the helper replaces that name with the title the
   program sent. A pane that you name "Chat" yourself is renamed too.
-- It was tested on one Mac, with iTerm2 3.7.10 only.
+- It was tested on one Mac, with iTerm2 3.7.10 and 3.7.11. On 3.7.11 the shortcuts, `panes install`
+  and `panes uninstall` were not tried.
 
 ## What it changes
 
